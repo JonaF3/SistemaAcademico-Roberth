@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proforma {{ proforma.numero_proforma }}</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+        
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; }
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            padding: 40px 20px;
+            color: #1e293b;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 50px 60px;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 30px;
+        }
+        
+        .logo h1 {
+            font-size: 2em;
+            font-weight: 900;
+            margin-bottom: 5px;
+        }
+        
+        .logo p {
+            opacity: 0.9;
+            font-weight: 500;
+        }
+        
+        .proforma-num {
+            text-align: right;
+        }
+        
+        .badge-proforma {
+            background: white;
+            color: #059669;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.75em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        
+        .numero {
+            font-size: 1.8em;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+        
+        .fecha {
+            opacity: 0.8;
+            margin-top: 8px;
+            font-size: 0.9em;
+        }
+        
+        /* Action Bar */
+        .action-bar {
+            background: #f8fafc;
+            padding: 25px 60px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .btn {
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95em;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-primary {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #475569;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .btn-secondary:hover {
+            background: #f8fafc;
+        }
+        
+        /* Content */
+        .content {
+            padding: 50px 60px;
+        }
+        
+        .section {
+            margin-bottom: 45px;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .section-icon {
+            width: 40px;
+            height: 40px;
+            background: #10b981;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2em;
+        }
+        
+        .section-title h2 {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+        
+        .data-item {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #10b981;
+        }
+        
+        .data-label {
+            color: #64748b;
+            font-size: 0.75em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        
+        .data-value {
+            color: #0f172a;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+        
+        /* Asignaturas */
+        .asignaturas-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .asignatura-item {
+            background: #f8fafc;
+            padding: 18px 22px;
+            border-radius: 10px;
+            border-left: 4px solid #10b981;
+            display: flex;
+            align-items: start;
+            gap: 15px;
+        }
+        
+        .asignatura-icon {
+            width: 32px;
+            height: 32px;
+            background: #10b981;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            flex-shrink: 0;
+            font-size: 0.9em;
+        }
+        
+        .asignatura-nombre {
+            font-weight: 700;
+            color: #0f172a;
+            font-size: 1.05em;
+            margin-bottom: 4px;
+        }
+        
+        .asignatura-descripcion {
+            color: #64748b;
+            font-size: 0.85em;
+            line-height: 1.4;
+        }
+        
+        .creditos {
+            display: inline-block;
+            background: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75em;
+            color: #475569;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+        
+        /* Monto */
+        .monto-box {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            border: 3px solid #10b981;
+        }
+        
+        .monto-label {
+            color: #065f46;
+            font-size: 0.9em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+        
+        .monto-value {
+            color: #10b981;
+            font-size: 4em;
+            font-weight: 900;
+        }
+        
+        /* Estado */
+        .estado-box {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .estado-badge {
+            display: inline-block;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 1em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .estado-badge.pendiente {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .estado-badge.pagado {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        /* Instrucciones */
+        .instrucciones {
+            background: #fffbeb;
+            border: 2px solid #fbbf24;
+            border-radius: 16px;
+            padding: 30px;
+        }
+        
+        .instrucciones h3 {
+            color: #92400e;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .instrucciones ol {
+            color: #78350f;
+            line-height: 2;
+            margin-left: 25px;
+        }
+        
+        .instrucciones li {
+            margin: 8px 0;
+            font-weight: 500;
+        }
+        
+        /* Footer */
+        .footer {
+            background: #0f172a;
+            color: white;
+            padding: 40px 60px;
+            text-align: center;
+        }
+        
+        .footer h3 {
+            font-size: 1.6em;
+            margin-bottom: 12px;
+        }
+        
+        .footer p {
+            opacity: 0.8;
+            margin: 5px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .header, .content, .action-bar, .footer {
+                padding: 30px 20px;
+            }
+            
+            .header-top {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .proforma-num {
+                text-align: left;
+            }
+            
+            .data-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-bar {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-top">
+                <div class="logo">
+                    <h1>Liceo Benavidez</h1>
+                    <p>Sistema de Gestión Académica</p>
+                </div>
+                <div class="proforma-num">
+                    <div class="badge-proforma">Proforma de Matrícula</div>
+                    <div class="numero">{{ proforma.numero_proforma }}</div>
+                    <div class="fecha">{{ proforma.fecha_generacion[:10] }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Action Bar -->
+        <div class="action-bar no-print">
+            <button onclick="window.print()" class="btn btn-primary">
+                Imprimir
+            </button>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                ← Volver
+            </a>
+        </div>
+        
+        <!-- Content -->
+        <div class="content">
+            <!-- Datos del Estudiante -->
+            <div class="section">
+                <div class="section-title">
+                    <div class="section-icon">👤</div>
+                    <h2>Datos del Estudiante</h2>
+                </div>
+                <div class="data-grid">
+                    <div class="data-item">
+                        <div class="data-label">Cédula</div>
+                        <div class="data-value">{{ proforma.cedula }}</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="data-label">Nombre Completo</div>
+                        <div class="data-value">{{ proforma.nombre }} {{ proforma.apellido }}</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="data-label">Curso</div>
+                        <div class="data-value">{{ proforma.curso }}</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="data-label">Email</div>
+                        <div class="data-value" style="font-size: 0.95em;">{{ proforma.email }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Asignaturas -->
+            <div class="section">
+                <div class="section-title">
+                    <div class="section-icon"></div>
+                    <h2>Asignaturas a Cursar</h2>
+                </div>
+                <div class="asignaturas-list">
+                    {% for asignatura in asignaturas %}
+                    <div class="asignatura-item">
+                        <div class="asignatura-icon">✓</div>
+                        <div style="flex: 1;">
+                            <div class="asignatura-nombre">{{ asignatura.nombre_asignatura }}</div>
+                            {% if asignatura.descripcion %}
+                            <div class="asignatura-descripcion">{{ asignatura.descripcion }}</div>
+                            {% endif %}
+                            {% if asignatura.creditos %}
+                            <div class="creditos">{{ asignatura.creditos }} créditos</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Monto -->
+            <div class="section">
+                <div class="monto-box">
+                    <div class="monto-label">Monto Total de Matrícula</div>
+                    <div class="monto-value">${{ "%.2f"|format(proforma.monto) }}</div>
+                </div>
+            </div>
+            
+            <!-- Estado -->
+            <div class="section">
+                <div class="section-title">
+                    <div class="section-icon">📊</div>
+                    <h2>Estado</h2>
+                </div>
+                <div class="estado-box">
+                    <span class="estado-badge {{ proforma.estado }}">
+                        {{ proforma.estado.upper() }}
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Instrucciones -->
+            <div class="section">
+                <div class="instrucciones">
+                    <h3>💳 Instrucciones de Pago</h3>
+                    <ol>
+                        <li>Dirígete a Banco del Pichincha o realiza transferencia bancaria</li>
+                        <li>Indica este número de proforma en la descripción del pago</li>
+                        <li>Conserva el comprobante bancario</li>
+                        <li>Presenta el comprobante en la Unidad Contable junto con esta proforma</li>
+                        <li>Tu matrícula se activará automáticamente tras verificar el pago</li>
+                    </ol>
+                </div>
+            </div>
+            
+        </div>
+        
+    </div>
+</body>
+</html>

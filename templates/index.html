@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Liceo Benavidez{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📊 Dashboard</h1>
+    <p>Resumen general del sistema académico</p>
+</div>
+
+<!-- Estadísticas -->
+<div class="stats-container">
+    <div class="stat-box primary">
+        <div class="stat-label">Total Estudiantes</div>
+        <div class="stat-value">{{ estudiantes|length }}</div>
+    </div>
+    <div class="stat-box success">
+        <div class="stat-label">Matriculados</div>
+        <div class="stat-value">{{ estudiantes|selectattr('estado_matricula', 'equalto', 'matriculado')|list|length }}</div>
+    </div>
+    <div class="stat-box warning">
+        <div class="stat-label">Pendientes</div>
+        <div class="stat-value">{{ estudiantes|selectattr('estado_matricula', 'equalto', 'no_matriculado')|list|length }}</div>
+    </div>
+    <div class="stat-box info">
+        <div class="stat-label">Proformas</div>
+        <div class="stat-value">{{ proformas|length }}</div>
+    </div>
+</div>
+
+<!-- Lista de Estudiantes -->
+<div style="margin-top: 50px;">
+    <h2 style="color: var(--primary); font-size: 1.8em; font-weight: 700; margin-bottom: 25px; display: flex; align-items: center; gap: 12px;">
+        <span style="font-size: 1.2em;">👨‍🎓</span> Estudiantes Registrados
+    </h2>
+    
+    {% if estudiantes %}
+    <div class="list-container">
+        {% for estudiante in estudiantes %}
+        <div class="list-item">
+            <div class="list-info">
+                <div class="list-field">
+                    <div class="list-field-label">Cédula</div>
+                    <div class="list-field-value" style="color: var(--secondary);">{{ estudiante.cedula }}</div>
+                </div>
+                <div class="list-field">
+                    <div class="list-field-label">Nombre Completo</div>
+                    <div class="list-field-value">{{ estudiante.nombre }} {{ estudiante.apellido }}</div>
+                </div>
+                <div class="list-field">
+                    <div class="list-field-label">Curso</div>
+                    <div class="list-field-value">{{ estudiante.curso }}</div>
+                </div>
+                <div class="list-field">
+                    <div class="list-field-label">Email</div>
+                    <div class="list-field-value" style="font-size: 0.9em;">{{ estudiante.email }}</div>
+                </div>
+                <div class="list-field">
+                    <div class="list-field-label">Estado</div>
+                    {% if estudiante.estado_matricula == 'matriculado' %}
+                    <span class="badge success">Matriculado</span>
+                    {% else %}
+                    <span class="badge warning">Pendiente</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">👨‍🎓</div>
+        <h3>No hay estudiantes registrados</h3>
+        <p>Comienza agregando estudiantes al sistema</p>
+        <a href="{{ url_for('registro') }}" class="btn btn-primary">➕ Registrar Estudiante</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Lista de Proformas -->
+<div style="margin-top: 60px;">
+    <h2 style="color: var(--primary); font-size: 1.8em; font-weight: 700; margin-bottom: 25px; display: flex; align-items: center; gap: 12px;">
+        <span style="font-size: 1.2em;">📋</span> Proformas Generadas
+    </h2>
+    
+    {% if proformas %}
+    <div class="list-container">
+        {% for proforma in proformas %}
+        <div class="list-item">
+            <div class="list-info">
+                <div class="list-field">
+                    <div class="list-field-label">N° Proforma</div>
+                    <div class="list-field-value" style="color: var(--secondary);">{{ proforma.numero_proforma }}</div>
+                </div>
+                <div class="list-field">
+                    <div class="list-field-label">Estudiante</div>
+                    <div class="list-field-value">{{ proforma.nombre }} {{ proforma.apellido }}</div>
+                </div>
+                <div class="list-field">
+                    <div class="list-field-label">Cédula</div>
+                    <div class="list-field-value">{{ proforma.cedula }}</div>
+                </div>
+                <div class="list-field">
+                    <div class="list-field-label">Curso</div>
+                    <div class="list-field-value">{{ proforma.curso }}</div>
+                </div>
+                <div class="list-field">
+                    <div class="list-field-label">Monto</div>
+                    <div class="list-field-value" style="color: var(--secondary); font-size: 1.15em;">${{ "%.2f"|format(proforma.monto) }}</div>
+                </div>
+                <div class="list-field">
+                    <div class="list-field-label">Estado</div>
+                    {% if proforma.estado == 'pagado' %}
+                    <span class="badge success">Pagado</span>
+                    {% else %}
+                    <span class="badge warning">Pendiente</span>
+                    {% endif %}
+                </div>
+            </div>
+            <a href="{{ url_for('ver_proforma', numero_proforma=proforma.numero_proforma) }}" class="btn btn-primary">
+                Ver Detalles →
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h3>No hay proformas generadas</h3>
+        <p>Las proformas aparecerán aquí cuando se generen</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

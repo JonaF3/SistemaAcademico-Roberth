@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}Buscar Proforma{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🔍 Buscar Proforma</h1>
+    <p>Ingresa el número de proforma para consultar su estado</p>
+</div>
+
+<!-- Buscador -->
+<div style="max-width: 600px; margin: 0 auto 50px;">
+    <div style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border: 2px solid #3b82f6; border-radius: 16px; padding: 40px;">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <div style="font-size: 4em; margin-bottom: 15px;">🔎</div>
+            <h2 style="color: #1e40af; font-size: 1.6em; font-weight: 700; margin-bottom: 10px;">
+                Consulta tu Proforma
+            </h2>
+            <p style="color: #1e40af; font-weight: 500;">
+                Ingresa el número completo o parte de él
+            </p>
+        </div>
+        
+        <div class="input-group">
+            <label for="numero-buscar" style="color: #1e40af;">Número de Proforma</label>
+            <input type="text" 
+                   id="numero-buscar" 
+                   placeholder="Ej: PROF-20250112-0001" 
+                   style="border-color: #3b82f6; font-size: 1.1em; padding: 18px;"
+                   onkeypress="if(event.key==='Enter') buscarProforma()">
+        </div>
+        
+        <button onclick="buscarProforma()" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 20px; font-size: 1.1em; padding: 18px;">
+            🔍 Buscar Proforma
+        </button>
+    </div>
+</div>
+
+<!-- Resultado -->
+<div id="resultado-container" style="display: none; max-width: 800px; margin: 0 auto;">
+    <div id="resultado-contenido"></div>
+</div>
+
+<!-- Loading -->
+<div id="loading" style="display: none; text-align: center; padding: 40px;">
+    <div style="font-size: 3em; animation: spin 1s linear infinite;">🔄</div>
+    <p style="color: var(--gray); margin-top: 15px; font-weight: 600;">Buscando proforma...</p>
+</div>
+
+<style>
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    .resultado-card {
+        background: white;
+        border: 2px solid #10b981;
+        border-radius: 16px;
+        padding: 35px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+    
+    .resultado-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        padding-bottom: 25px;
+        border-bottom: 2px solid #e2e8f0;
+        margin-bottom: 30px;
+    }
+    
+    .resultado-info {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .info-item {
+        background: #f8fafc;
+        padding: 18px;
+        border-radius: 10px;
+        border-left: 4px solid #10b981;
+    }
+    
+    .info-label {
+        color: #64748b;
+        font-size: 0.75em;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+    }
+    
+    .info-value {
+        color: #0f172a;
+        font-size: 1.05em;
+        font-weight: 600;
+    }
+    
+    .error-card {
+        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        border: 2px solid #ef4444;
+        border-radius: 16px;
+        padding: 40px;
+        text-align: center;
+    }
+</style>
+
+<script>
+async function buscarProforma() {
+    const numero = document.getElementById('numero-buscar').value.trim();
+    
+    if (!numero) {
+        alert('⚠️ Por favor ingresa un número de proforma');
+        return;
+    }
+    
+    // Mostrar loading
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('resultado-container').style.display = 'none';
+    
+    try {
+        const response = await fetch(`/api/buscar-proforma/${encodeURIComponent(numero)}`);
+        const data = await response.json();
+        
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('resultado-container').style.display = 'block';
+        
+        if (data.success) {
+            mostrarResultado(data.proforma);
+        } else {
+            mostrarError(data.mensaje);
+        }
+        
+    } catch (error) {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('resultado-container').style.display = 'block';
+        mostrarError('Error al buscar la proforma. Intenta nuevamente.');
+    }
+}
+
+function mostrarResultado(proforma) {
+    const estadoBadge = proforma.estado === 'pagado' 
+        ? '<span class="badge success">PAGADO</span>'
+        : '<span class="badge warning">PENDIENTE</span>';
+    
+    const html = `
+        <div class="resultado-card">
+            <div class="resultado-header">
+                <div>
+                    <div style="color: #10b981; font-size: 0.85em; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">
+                        Proforma Encontrada
+                    </div>
+                    <h2 style="color: #0f172a; font-size: 2em; font-weight: 900;">${proforma.numero_proforma}</h2>
+                </div>
+                <div style="text-align: right;">
+                    ${estadoBadge}
+                    <div style="color: #64748b; margin-top: 8px; font-size: 0.9em;">
+                        ${proforma.fecha_generacion.substring(0, 10)}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="resultado-info">
+                <div class="info-item">
+                    <div class="info-label">Cédula</div>
+                    <div class="info-value">${proforma.cedula}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Estudiante</div>
+                    <div class="info-value">${proforma.nombre} ${proforma.apellido}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Curso</div>
+                    <div class="info-value">${proforma.curso}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Monto</div>
+                    <div class="info-value" style="color: #10b981; font-size: 1.3em;">$${parseFloat(proforma.monto).toFixed(2)}</div>
+                </div>
+            </div>
+            
+            <a href="/proforma/${proforma.numero_proforma}" class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 1.05em;">
+                📄 Ver Proforma Completa
+            </a>
+        </div>
+    `;
+    
+    document.getElementById('resultado-contenido').innerHTML = html;
+}
+
+function mostrarError(mensaje) {
+    const html = `
+        <div class="error-card">
+            <div style="font-size: 4em; margin-bottom: 20px;">❌</div>
+            <h3 style="color: #991b1b; font-size: 1.4em; font-weight: 700; margin-bottom: 15px;">
+                Proforma No Encontrada
+            </h3>
+            <p style="color: #7f1d1d; font-weight: 500; font-size: 1.05em;">
+                ${mensaje}
+            </p>
+            <button onclick="limpiarBusqueda()" class="btn btn-secondary" style="margin-top: 25px;">
+                ← Intentar Nuevamente
+            </button>
+        </div>
+    `;
+    
+    document.getElementById('resultado-contenido').innerHTML = html;
+}
+
+function limpiarBusqueda() {
+    document.getElementById('numero-buscar').value = '';
+    document.getElementById('resultado-container').style.display = 'none';
+    document.getElementById('numero-buscar').focus();
+}
+
+// Buscar al presionar Enter
+document.getElementById('numero-buscar')?.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        buscarProforma();
+    }
+});
+</script>
+{% endblock %}

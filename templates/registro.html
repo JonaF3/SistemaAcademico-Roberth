@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Registro de Estudiante{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>➕ Registro de Estudiante</h1>
+    <p>Ingresa los datos del nuevo estudiante al sistema</p>
+</div>
+
+<form method="POST" action="{{ url_for('crear_estudiante') }}">
+    <!-- Datos Personales -->
+    <div style="margin-bottom: 40px;">
+        <h3 style="color: var(--primary); font-size: 1.3em; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+            <span style="background: var(--secondary); color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9em;">1</span>
+            Datos Personales
+        </h3>
+        
+        <div class="form-grid">
+            <div class="input-group">
+                <label for="cedula">Cédula de Identidad *</label>
+                <input type="text" id="cedula" name="cedula" required 
+                       placeholder="Ej: 1234567890" 
+                       pattern="[0-9]{10}" 
+                       title="Ingrese 10 dígitos numéricos">
+            </div>
+            
+            <div class="input-group">
+                <label for="nombre">Nombres *</label>
+                <input type="text" id="nombre" name="nombre" required placeholder="Ej: Juan Carlos">
+            </div>
+            
+            <div class="input-group">
+                <label for="apellido">Apellidos *</label>
+                <input type="text" id="apellido" name="apellido" required placeholder="Ej: Pérez García">
+            </div>
+            
+            <div class="input-group">
+                <label for="curso">Curso a Matricular *</label>
+                <select id="curso" name="curso" required>
+                    <option value="">-- Selecciona un curso --</option>
+                    <option value="Primer Curso">Primer Curso - Bachillerato General ($50.00)</option>
+                    <option value="Segundo Curso">Segundo Curso - Profundización ($149.00)</option>
+                    <option value="Tercer Curso">Tercer Curso - Técnico ($200.00)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Datos de Contacto -->
+    <div style="margin-bottom: 40px;">
+        <h3 style="color: var(--primary); font-size: 1.3em; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+            <span style="background: var(--accent); color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9em;">2</span>
+            Datos de Contacto
+        </h3>
+        
+        <div class="form-grid">
+            <div class="input-group">
+                <label for="email">Correo Electrónico *</label>
+                <input type="email" id="email" name="email" required placeholder="Ej: estudiante@ejemplo.com">
+            </div>
+            
+            <div class="input-group">
+                <label for="telefono">Teléfono</label>
+                <input type="tel" id="telefono" name="telefono" placeholder="Ej: 0987654321">
+            </div>
+            
+            <div class="input-group" style="grid-column: 1 / -1;">
+                <label for="direccion">Dirección</label>
+                <textarea id="direccion" name="direccion" placeholder="Ej: Av. Principal 123, Quito"></textarea>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Información Adicional -->
+    <div style="background: #fffbeb; border: 2px solid #fbbf24; border-radius: 12px; padding: 20px; margin-bottom: 30px;">
+        <h4 style="color: #92400e; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 1.3em;">ℹ️</span> Información Importante
+        </h4>
+        <ul style="color: #78350f; line-height: 1.8; margin-left: 20px;">
+            <li>La cédula debe ser única en el sistema</li>
+            <li>Los campos marcados con (*) son obligatorios</li>
+            <li>El costo de matrícula varía según el curso seleccionado</li>
+            <li>Una vez registrado, podrás generar la proforma correspondiente</li>
+        </ul>
+    </div>
+    
+    <!-- Botones -->
+    <div style="display: flex; gap: 15px; justify-content: flex-end;">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">← Cancelar</a>
+        <button type="submit" class="btn btn-primary">✓ Registrar Estudiante</button>
+    </div>
+</form>
+
+<style>
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+    }
+    
+    @media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}

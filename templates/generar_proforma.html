@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}Generar Proforma{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📄 Generar Proforma</h1>
+    <p>Selecciona el estudiante y las asignaturas a cursar</p>
+</div>
+
+{% if estudiantes %}
+<form method="POST" action="{{ url_for('crear_proforma') }}" id="formProforma">
+    
+    <!-- Paso 1: Selección de Estudiante -->
+    <div style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border: 2px solid var(--secondary); border-radius: 16px; padding: 35px; margin-bottom: 30px;">
+        <h3 style="color: #065f46; font-size: 1.4em; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 12px;">
+            <span style="background: var(--secondary); color: white; width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1em;">1</span>
+            Selecciona tu Perfil
+        </h3>
+        
+        <div class="input-group">
+            <label for="id_estudiante" style="color: #065f46;">Estudiante</label>
+            <select id="id_estudiante" name="id_estudiante" required onchange="cargarAsignaturas()" 
+                    style="font-size: 1.05em; padding: 18px; border-color: var(--secondary);">
+                <option value="">-- Selecciona tu cédula --</option>
+                {% for estudiante in estudiantes %}
+                <option value="{{ estudiante.id }}" data-curso="{{ estudiante.curso }}">
+                    {{ estudiante.cedula }} | {{ estudiante.nombre }} {{ estudiante.apellido }} | {{ estudiante.curso }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    
+    <!-- Información del Curso (oculta inicialmente) -->
+    <div id="info-curso" style="display: none; background: white; border: 2px solid #e2e8f0; border-radius: 16px; padding: 40px; margin-bottom: 30px; text-align: center;">
+        <div style="display: inline-flex; gap: 50px; align-items: center;">
+            <div>
+                <div style="font-size: 3.5em; margin-bottom: 10px;">📚</div>
+                <div style="color: var(--gray); font-size: 0.8em; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">Curso</div>
+                <div id="nombre-curso" style="color: var(--primary); font-size: 1.6em; font-weight: 700;"></div>
+            </div>
+            <div style="width: 2px; height: 80px; background: #e2e8f0;"></div>
+            <div>
+                <div style="font-size: 3.5em; margin-bottom: 10px;">💰</div>
+                <div style="color: var(--gray); font-size: 0.8em; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">Matrícula</div>
+                <div id="costo-curso" style="color: var(--secondary); font-size: 1.6em; font-weight: 700;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Paso 2: Selección de Asignaturas -->
+    <div id="asignaturas-container" style="display: none;">
+        <div style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 2px solid var(--accent); border-radius: 16px; padding: 35px; margin-bottom: 30px;">
+            <h3 style="color: #92400e; font-size: 1.4em; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 12px;">
+                <span style="background: var(--accent); color: white; width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1em;">2</span>
+                Selecciona tus Asignaturas
+            </h3>
+            
+            <p style="color: #78350f; margin-bottom: 25px; font-size: 1em; font-weight: 500;">
+                Marca las materias que cursarás este período académico
+            </p>
+            
+            <div id="lista-asignaturas" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px;">
+                <!-- Asignaturas se cargan dinámicamente -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Botón de Envío -->
+    <div id="boton-container" style="display: none; text-align: center; margin-top: 40px;">
+        <button type="submit" class="btn btn-primary" style="min-width: 300px; font-size: 1.15em; padding: 20px;">
+            ✓ Generar Mi Proforma
+        </button>
+    </div>
+</form>
+
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">⚠️</div>
+    <h3>No hay estudiantes disponibles</h3>
+    <p>Todos los estudiantes tienen proformas pendientes o están matriculados</p>
+    <a href="{{ url_for('registro') }}" class="btn btn-primary" style="margin-top: 20px;">
+        ➕ Registrar Nuevo Estudiante
+    </a>
+</div>
+{% endif %}
+
+<script>
+const costosPorCurso = {
+    'Primer Curso': 50.00,
+    'Segundo Curso': 149.00,
+    'Tercer Curso': 200.00
+};
+
+async function cargarAsignaturas() {
+    const select = document.getElementById('id_estudiante');
+    const selectedOption = select.options[select.selectedIndex];
+    const curso = selectedOption.getAttribute('data-curso');
+    
+    if (!curso) {
+        document.getElementById('info-curso').style.display = 'none';
+        document.getElementById('asignaturas-container').style.display = 'none';
+        document.getElementById('boton-container').style.display = 'none';
+        return;
+    }
+    
+    // Mostrar info del curso
+    document.getElementById('nombre-curso').textContent = curso;
+    document.getElementById('costo-curso').textContent = '$' + costosPorCurso[curso].toFixed(2);
+    document.getElementById('info-curso').style.display = 'block';
+    
+    // Cargar asignaturas
+    try {
+        const response = await fetch(`/obtener-asignaturas/${encodeURIComponent(curso)}`);
+        const asignaturas = await response.json();
+        
+        const container = document.getElementById('lista-asignaturas');
+        container.innerHTML = '';
+        
+        asignaturas.forEach(asignatura => {
+            const div = document.createElement('div');
+            div.style.cssText = `
+                background: white;
+                padding: 22px;
+                border-radius: 12px;
+                border: 2px solid #e2e8f0;
+                transition: all 0.3s ease;
+                cursor: pointer;
+            `;
+            
+            div.innerHTML = `
+                <label style="display: flex; align-items: start; cursor: pointer; margin: 0;">
+                    <input type="checkbox" name="asignaturas[]" value="${asignatura.id}" 
+                           style="width: 22px; height: 22px; margin-right: 12px; margin-top: 3px; cursor: pointer; accent-color: var(--secondary);"
+                           onchange="actualizarCheckbox(this)">
+                    <div style="flex: 1;">
+                        <div style="font-size: 1.05em; color: var(--primary); font-weight: 700; margin-bottom: 5px;">${asignatura.nombre}</div>
+                        <div style="color: var(--gray); font-size: 0.85em; margin-bottom: 8px;">${asignatura.descripcion || 'Sin descripción'}</div>
+                        <div style="display: inline-block; background: #f1f5f9; padding: 4px 10px; border-radius: 6px; font-size: 0.75em; color: #475569; font-weight: 600;">
+                            ${asignatura.creditos || 0} créditos
+                        </div>
+                    </div>
+                </label>
+            `;
+            
+            container.appendChild(div);
+        });
+        
+        document.getElementById('asignaturas-container').style.display = 'block';
+        document.getElementById('boton-container').style.display = 'block';
+        
+    } catch (error) {
+        console.error('Error:', error);
+        alert('❌ Error al cargar asignaturas');
+    }
+}
+
+function actualizarCheckbox(checkbox) {
+    const div = checkbox.closest('div[style*="background"]');
+    if (checkbox.checked) {
+        div.style.borderColor = 'var(--secondary)';
+        div.style.backgroundColor = '#f0fdf4';
+        div.style.transform = 'scale(1.02)';
+        div.style.boxShadow = '0 4px 15px rgba(16, 185, 129, 0.2)';
+    } else {
+        div.style.borderColor = '#e2e8f0';
+        div.style.backgroundColor = 'white';
+        div.style.transform = 'scale(1)';
+        div.style.boxShadow = 'none';
+    }
+}
+
+document.getElementById('formProforma')?.addEventListener('submit', function(e) {
+    const checkboxes = document.querySelectorAll('input[name="asignaturas[]"]:checked');
+    if (checkboxes.length === 0) {
+        e.preventDefault();
+        alert('⚠️ Debes seleccionar al menos una asignatura');
+    }
+});
+</script>
+{% endblock %}
